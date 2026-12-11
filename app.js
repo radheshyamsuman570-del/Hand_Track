@@ -1,5 +1,3 @@
-import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22";
-
 const video = document.querySelector("#camera");
 const canvas = document.querySelector("#effects");
 const context = canvas.getContext("2d");
@@ -64,6 +62,9 @@ function setError(message) {
 async function loadHandTracker() {
   if (handLandmarker) return handLandmarker;
   setStatus("LOADING");
+  const { FilesetResolver, HandLandmarker } = await import(
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22"
+  );
   const vision = await FilesetResolver.forVisionTasks(
     "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm",
   );
@@ -130,7 +131,9 @@ async function startCamera() {
         ? "No camera was found. Connect a camera and try again."
         : error?.name === "NotReadableError"
           ? "Your camera is already in use by another app. Close it and try again."
-          : error?.message || "Could not start the camera. Please try again.";
+          : error instanceof TypeError
+            ? "Could not load the hand-tracking engine. Check your internet connection and try again."
+            : error?.message || "Could not start the camera. Please try again.";
     setError(message);
   } finally {
     startButtons.forEach((button) => {
